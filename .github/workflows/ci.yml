@@ -1,0 +1,35 @@
+name: CI
+on:
+    pull_request:
+        branches: ["main"]
+    push:
+        branches: ["main"]
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: install action
+              uses: action/checkout@v7
+            
+            - name: docker && docker compose
+              run:
+                docker -v
+                docker compose version
+            
+            - name: docker up
+              run: docker compose up -d
+            
+            - name: docker install dependences
+              run: docker compose exec -T -w /app/app node ci
+            
+            # - name: run test
+            #   run: docker compose exec -T -w /app/app node npm test -- --ci --passWithNoTest
+
+            - name: build app
+              run: docker compose exec -T -w /app/app node npm run build
+
+            - name: stop docker
+              if: always()
+              run: docker compose down
