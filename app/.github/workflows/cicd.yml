@@ -1,0 +1,55 @@
+name: ci.yml
+on:
+    pull_request:
+        branches:
+            - main
+        
+jobs:
+    build_and_test:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: outils checkout
+              uses: actions/checkout@v7
+
+            - name: install node
+              uses: actions/setup-node@v4
+              with:
+                node-version: '26'
+                cache: 'npm'
+
+            - name: install dependencies
+              run: npm install
+
+            - name: build
+              run: npm build
+    deployed:
+      needs: build_and_test
+      runs-on: ubuntu-latest
+
+      steps:
+        - name: install node
+          uses: actions/setup-node@v4
+          with:
+            node-version: '26'
+            cache: 'npm'
+
+        - name: install dependencies
+          run: npm install
+
+        - name: build
+          run: npm build
+          
+        - name: Upload app
+          uses: appleboy/scp-action@v0.1.7
+          with:
+            host: ${{ secrets.HOST }}
+            username: ${{ secrets.USER }}
+            key: ${{ secrets.PASS }}
+            source: "out"
+            target: "var/www/httpdocs/"
+        
+          
+        
+
+
